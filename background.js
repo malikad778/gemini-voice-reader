@@ -237,3 +237,68 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
   return true; // keep the message channel open for the async response
 });
+
+// ---------------------------------------------------------------------------
+// 5. PDF and selection support
+//
+// Brave and Chrome do not allow content scripts inside the built in PDF viewer.
+// The browser context menu does receive selected PDF text, so we open the
+// normal reader page with that text already loaded.
+// ---------------------------------------------------------------------------
+
+const READ_SELECTION_MENU_ID = 'gemini-voice-reader-read-selection';
+const PENDING_TEXT_KEY = 'gemini_reader_pending_text';
+
+function openReaderWindow() {
+  let url;
+  try {
+    url = chrome.runtime.getURL('reader.html');
+  } catch (err) {
+    url = 'reader.html';
+  }
+  if (chrome.windows && typeof chrome.windows.create === 'function') {
+    chrome.windows.create({
+      url,
+      type: 'popup',
+      width: 820,
+      height: 560,
+      focused: true
+    });
+  } else if (chrome.tabs && typeof chrome.tabs.create === 'function') {
+    chrome.tabs.create({ url });
+  }
+}
+
+function openReaderWithText(text) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+
+  if (chrome.storage && chrome.storage.local && typeof chrome.storage.local.set === 'function') {
+    chrome.storage.local.set({ [PENDING_TEXT_KEY]: clean }, () => openReaderWindow());
+  } else {
+    openReaderWindow();
+  }
+}
+
+if (chrome.contextMenus && typeof chrome.contextMenus.create === 'function') {
+  chrome.runtime.onInstalled.addListener(() => {
+    chrome.contextMenus.create({
+      id: READ_SELECTION_MENU_ID,
+      title: 'Read with Gemini Voice Reader',
+      contexts: ['selection']
+    });
+  });
+
+  chrome.contextMenus.onClicked.addListener((info) => {
+    if (info && info.menuItemId === READ_SELECTION_MENU_ID && info.selectionText) {
+      openReaderWithText(info.selectionText);
+    }
+  });
+}
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (!request || request.action !== 'GEMINI_READER_OPEN') return false;
+  openReaderWithText(request.text);
+  sendResponse({ success: true });
+  return true;
+});

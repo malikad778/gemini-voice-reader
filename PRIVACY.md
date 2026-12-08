@@ -16,6 +16,7 @@ The extension stores these values in browser local storage:
 - Follow, Clean, Study, Dialogue, and API mode settings
 - Optional Gemini API key
 - Up to 20 recent clip texts
+- One pending selection text when opening the PDF reader, removed as soon as the reader loads
 - Widget position
 
 Gemini session tokens are kept in memory only. They are not written to disk by this extension.

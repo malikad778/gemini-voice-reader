@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+
+- Added PDF support through the browser selection context menu.
+- Selected PDF text now opens in a compact reader window with the player ready.
+- Added a reader page that loads text, renders it as selectable text, and starts playback.
+- Added background handoff from context menu selection to the reader window.
+
 ## 2.3.1
 
 - Fixed A to B loop so clicking AB repeats the full clip by default.

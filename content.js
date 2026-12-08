@@ -2014,5 +2014,18 @@
     }
   });
 
+  if (window.__geminiReaderInitialText) {
+    setTimeout(() => {
+      const initialText = String(window.__geminiReaderInitialText).trim();
+      if (!initialText) return;
+      try {
+        showToolbar(null);
+        startPlayback(initialText);
+      } catch (err) {
+        console.warn('[Gemini Voice Reader] Could not auto load reader text:', err);
+      }
+    }, 80);
+  }
+
   console.info('[Gemini Voice Reader Everywhere] Ready on', window.location.hostname);
 })();

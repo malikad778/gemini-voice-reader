@@ -145,7 +145,8 @@ On `gemini.google.com`, `content.js` tries a direct fetch first. On other sites,
 - 4096 characters per request, with automatic chunking in the extension.
 - No word timestamps, so arbitrary word looping inside a long clip is not available.
 - Loop repeats the current chunk.
-- Built in PDF viewer, `chrome://`, Brave internal pages, and Chrome Web Store pages are not supported.
+- Built in PDF viewer cannot host a content script. Selected PDF text is handed to `reader.html` through the context menu instead.
+- `chrome://`, Brave internal pages, and Chrome Web Store pages are not supported.
 - Cross origin iframes, inputs, and some shadow DOM selections need separate handling.
 - Cookie policy can disable the no tab path.
 - Google can change token names, the build label, the response shape, or add attestation at any time.

@@ -4,7 +4,7 @@
 
 This project is for people searching for a Gemini text to speech extension, a read aloud selected text tool, or a Brave Chrome TTS reader with a proper audio player.
 
-> **v2.3.1:** A to B loop now repeats the full clip by default. Drag the markers inward only when you want a shorter phrase.
+> **v2.4.0:** selected text in Brave or Chrome PDFs now opens a voice reader window through the right click menu.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4.svg)](manifest.json)
@@ -37,6 +37,7 @@ Unlike a simple play button, it gives you a full reading system:
 | Gemini web voice | Uses the internal `XqA3Ic` read aloud RPC with your logged in Gemini session |
 | Named voices | Optional official Gemini TTS API mode with Kore, Puck, Charon, and more |
 | Works across the web | Highlight text on any normal `http(s)` page, not only on Gemini |
+| PDF support | Select text in a Brave or Chrome PDF, right click, then choose Read with Gemini Voice Reader |
 | Follow mode | Highlights the sentence being read without changing the page DOM |
 | A to B loop | Drag two markers on the timeline to repeat any phrase |
 | Study mode | Repeats each sentence twice with a short reset |
@@ -153,7 +154,9 @@ In the free web mode, not reliably. That RPC does not expose a named voice ID. T
 
 ### Can it read PDFs?
 
-Not in the built in Chrome or Brave PDF viewer. Content scripts do not run inside that viewer. Copy the text into a normal webpage, or use a PDF.js based viewer.
+Yes, through the selection context menu. Select text inside the Brave or Chrome PDF viewer, right click it, then choose **Read with Gemini Voice Reader**. A compact reader window opens with that text loaded and playing.
+
+Chromium does not allow content scripts inside its built in PDF viewer, so the floating widget cannot appear directly over the PDF page. The context menu path is the supported workaround.
 
 ### Does it work on `file://` pages?
 
@@ -188,7 +191,8 @@ Full technical details are in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 | Permission | Why it is used |
 |---|---|
-| `storage` | Saves speed, voice accent, loop state, and widget position |
+| `storage` | Saves settings, recent clips, and pending PDF selection text |
+| `contextMenus` | Adds the right click Read with Gemini Voice Reader action for selected text |
 | `gemini.google.com` host access | Reads session tokens and calls the read aloud RPC |
 | `<all_urls>` content script | Shows the reader on any normal webpage |
 
@@ -200,11 +204,12 @@ Because this uses an undocumented internal endpoint, Google may change it at any
 
 ## Limitations
 
-- Voice choice is locale and accent based, not named voice based.
+- Voice choice is locale and accent based in free mode. Named voices require API mode.
 - Word level looping works only when you select the word first. The RPC returns no word timestamps.
 - Loop repeats the current 4096 character chunk, not the whole long selection.
 - Cross origin iframes, text inputs, some shadow DOM selections, and `user-select: none` text may not trigger the widget.
-- Built in PDF viewer, `chrome://`, Brave internal pages, and Chrome Web Store pages are not supported.
+- Built in PDF viewer cannot show the floating widget directly, but selected PDF text works through the context menu reader.
+- `chrome://`, Brave internal pages, and Chrome Web Store pages are not supported.
 - Safari is not a target because Ogg Opus support is inconsistent.
 - Cookie blocking can prevent the no tab path.
 
